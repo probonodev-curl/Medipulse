@@ -1,0 +1,9 @@
+﻿target/
+.idea/
+*.iml
+*.log
+data/
+*.mv.db
+*.trace.db
+.env
+application-local.yml

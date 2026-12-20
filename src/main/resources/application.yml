@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: medipulse
+  datasource:
+    url: jdbc:h2:file:./data/medipulse;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: false
+    consumer:
+      auto-offset-reset: earliest
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+management:
+  health:
+    redis:
+      enabled: ${MEDIPULSE_REDIS_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+medipulse:
+  pipeline:
+    # 'in-memory' runs out of the box with Java 27 only; set 'kafka' when Kafka KRaft broker is running
+    mode: ${MEDIPULSE_PIPELINE_MODE:in-memory}
+  redis:
+    # Set true when Redis is running locally
+    enabled: ${MEDIPULSE_REDIS_ENABLED:false}
+  ai:
+    # Options: mock | gateway | ollama
+    provider: ${MEDIPULSE_AI_PROVIDER:mock}
+    gateway-url: ${MEDIPULSE_GATEWAY_URL:http://127.0.0.1:8000}
+    gateway-api-key: ${MEDIPULSE_GATEWAY_API_KEY:}
+    ollama-url: ${MEDIPULSE_OLLAMA_URL:http://127.0.0.1:11434}
+    model: ${MEDIPULSE_AI_MODEL:llama3.2:3b}
+    timeout-ms: 8000
+  rate-limit:
+    requests-per-minute: 60
+  security:
+    jwt-secret: ${MEDIPULSE_JWT_SECRET:medipulse-dev-secret-change-me-in-production-32bytes}
+    jwt-expiration-seconds: 3600
